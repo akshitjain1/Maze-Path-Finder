@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathfinding Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="app" class="flex flex-col min-h-screen">
+        <!-- Header and Controls -->
+        <header class="bg-white shadow-md p-4 z-20">
+            <div class="container mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <h1 class="text-2xl font-bold">Pathfinding Visualizer</h1>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2">
+                             <label for="algorithm-select" class="font-medium">Algorithm 1:</label>
+                             <select id="algorithm-select" class="block appearance-none bg-gray-200 border border-gray-200 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                                <option value="astar">A* Search</option>
+                                <option value="greedy-bfs">Greedy Best-First Search</option>
+                                <option value="dijkstra">Dijkstra's Algorithm</option>
+                                <option value="bfs">Breadth-First Search</option>
+                                <option value="dfs">Depth-First Search</option>
+                            </select>
+                        </div>
+                        <button id="learn-more-btn" class="text-sm text-blue-500 hover:underline">Learn More</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-y-4">
+                     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <button id="start-btn" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300" data-tooltip="Run Visualization"  aria-label="Run Visualization">
+                           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm6.39-2.908a.75.75 0 01.98 0l4.25 3.5a.75.75 0 010 1.116l-4.25 3.5a.75.75 0 01-.98-1.116L11.05 10 8.39 7.908a.75.75 0 010-1.116z" clip-rule="evenodd" /></svg>
+                           Visualize!
+                        </button>
+                        <div id="step-controls" class="hidden flex items-center gap-2">
+                            <button id="prev-step-btn" class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg" data-tooltip="Previous Step"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M11.78 5.22a.75.75 0 010 1.06L8.06 10l3.72 3.72a.75.75 0 11-1.06 1.06l-4.25-4.25a.75.75 0 010-1.06l4.25-4.25a.75.75 0 011.06 0z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M6 5.25a.75.75 0 01.75.75v8.5a.75.75 0 01-1.5 0V6a.75.75 0 01.75-.75z" clip-rule="evenodd" /></svg></button>
+                            <button id="pause-btn" class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg" data-tooltip="Pause"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" /></svg></button>
+                            <button id="resume-btn" class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg hidden" data-tooltip="Play"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg></button>
+                            <button id="next-step-btn" class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg" data-tooltip="Next Step"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 010-1.06z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M14 5.25a.75.75 0 01.75.75v8.5a.75.75 0 01-1.5 0V6a.75.75 0 01.75-.75z" clip-rule="evenodd" /></svg></button>
+                            <div class="ml-2 text-sm text-gray-600">
+                                <span id="step-counter">Step 0 of 0</span>
+                            </div>
+                        </div>
+                        <button id="maze-btn" class="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Generate Maze</button>
+                    </div>
+                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <div id="compare-container" class="flex items-center gap-2">
+                             <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" id="compare-checkbox" class="form-checkbox h-5 w-5 text-blue-600 rounded"><span>Compare</span></label>
+                             <select id="algorithm-select-2" class="hidden block appearance-none bg-gray-200 border border-gray-200 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-gray-500"></select>
+                        </div>
+                        <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" id="beat-algo-checkbox" class="form-checkbox h-5 w-5 text-green-600 rounded"><span>Beat the Algorithm!</span></label>
+                        <div class="flex items-center gap-2">
+                            <label for="speed-slider" class="text-sm font-medium">Speed</label>
+                            <input id="speed-slider" type="range" min="1" max="100" value="80" class="w-32 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" id="diagonal-checkbox" class="form-checkbox h-5 w-5 text-blue-600 rounded">
+                            <span>Allow Diagonals</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats and Clear Bar -->
+        <div id="stats-bar" class="container mx-auto px-4 mt-4">
+            <div class="bg-white rounded-lg shadow p-2 flex flex-wrap items-center justify-between gap-4">
+                 <div id="stats-container" class="flex items-center gap-x-6 gap-y-2 text-sm text-gray-600">
+                    <!-- Stats will be dynamically inserted here -->
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="clear-board-btn" class="text-sm text-gray-600 hover:text-red-500 transition duration-300" data-tooltip="Clear all walls" aria-label="Clear all walls">Clear Board</button>
+                    <span class="text-gray-300">|</span>
+                    <button id="clear-path-btn" class="text-sm text-gray-600 hover:text-red-500 transition duration-300" data-tooltip="Clear path" aria-label="Clear path">Clear Path</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algorithm Status Display -->
+        <div id="algorithm-status-container" class="container mx-auto px-4 mt-2">
+            <div class="bg-blue-50 rounded-lg shadow p-3 border-l-4 border-blue-500">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="font-semibold text-blue-800">Algorithm Status:</span>
+                </div>
+                <p id="algorithm-status" class="mt-1 text-blue-700 text-sm">Ready to start visualization...</p>
+            </div>
+        </div>
+
+        <!-- Algorithm Legend -->
+        <div id="algorithm-legend" class="container mx-auto px-4 mt-2">
+            <div class="bg-gray-50 rounded-lg shadow p-3">
+                <h3 class="font-semibold text-gray-800 mb-2">Legend:</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-green-500 border-2 border-green-600 rounded"></div>
+                        <span>Open Set</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-red-400 border border-red-500 rounded"></div>
+                        <span>Closed Set</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-yellow-400 border-3 border-yellow-600 rounded"></div>
+                        <span>Current Node</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-purple-400 border-2 border-purple-600 rounded"></div>
+                        <span>Exploring</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content: Grid -->
+        <main class="flex-grow container mx-auto p-4 flex flex-col items-center">
+             <div id="message-bar" class="w-full max-w-7xl mb-4 p-3 rounded-md hidden"></div>
+            <div id="grid-container" class="w-full flex justify-center">
+                <div id="grid" class="leading-none select-none border border-gray-300 shadow-inner bg-white"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="info-modal" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden items-center justify-center">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-2xl w-full">
+            <h2 id="info-title" class="text-2xl font-bold mb-4"></h2>
+            <p id="info-desc" class="text-gray-600 mb-4"></p>
+            <h3 class="font-semibold">Performance</h3>
+            <p id="info-perf" class="text-gray-600 mb-4"></p>
+            <button id="close-info-modal" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">Close</button>
+        </div>
+    </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
